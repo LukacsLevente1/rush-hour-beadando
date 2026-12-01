@@ -15,6 +15,7 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -241,5 +242,49 @@ class ConsoleUITest {
         assertTrue(last > first);
         assertTrue(result.contains("Mentes: save mentes.txt"));
         assertTrue(result.contains("Betoltes: load mentes.txt"));
+    }
+    @Test
+    void shouldRestoreComputerTurnAfterLoading()
+            throws IOException {
+
+        LevelFile levelFile = new LevelFile();
+        Board board = levelFile.createDefaultBoard();
+        Path file = tempDir.resolve("computer-turn.txt");
+
+        levelFile.saveGame(board, false, file.toString());
+
+        String result = runGame("Anna\n1\nload " + file
+                + "\nquit\n");
+
+        int loaded = result.indexOf(
+                "Jatek sikeresen betoltve:");
+        int computerTurn = result.indexOf(
+                "A gep kovetkezik...", loaded);
+        int nextInput = result.indexOf("Lepesed:", loaded);
+
+        assertTrue(loaded >= 0);
+        assertTrue(computerTurn > loaded);
+        assertTrue(nextInput > computerTurn);
+        assertTrue(result.contains("A gep lepese:"));
+        assertTrue(result.contains("Jatek bezarva."));
+    }
+
+    @Test
+    void shouldRestoreHumanTurnAfterLoading()
+            throws IOException {
+
+        LevelFile levelFile = new LevelFile();
+        Board board = levelFile.createDefaultBoard();
+        Path file = tempDir.resolve("human-turn.txt");
+
+        levelFile.saveGame(board, true, file.toString());
+
+        String result = runGame("Anna\n1\nload " + file
+                + "\nquit\n");
+
+        assertTrue(result.contains(
+                "Jatek sikeresen betoltve:"));
+        assertFalse(result.contains("A gep kovetkezik..."));
+        assertTrue(result.contains("Jatek bezarva."));
     }
 }

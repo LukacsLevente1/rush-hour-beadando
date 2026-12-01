@@ -24,6 +24,9 @@ public class LevelFile {
     private static final Logger LOGGER =
             LoggerFactory.getLogger(LevelFile.class);
 
+    public record SavedGame(Board board, boolean humanTurn) {
+    }
+
     public Board loadLevel(String fileName) {
         try {
             return readLevel(fileName);
@@ -89,8 +92,30 @@ public class LevelFile {
             return board;
         }
     }
+    public SavedGame loadGame(Path path) throws IOException {
 
+        if (path == null) {
+            throw new IllegalArgumentException(
+                    "Hianyzik a fajl eleresi utja.");
+        }
+
+        try (BufferedReader reader = Files.newBufferedReader(
+                path, StandardCharsets.UTF_8)) {
+
+            SavedGame savedGame = parseSavedGame(reader);
+
+            LOGGER.info("Jatek sikeresen betoltve: {}", path);
+
+            return savedGame;
+        }
+    }
     private Board parseBoard(BufferedReader reader)
+            throws IOException {
+
+        return parseSavedGame(reader).board();
+    }
+
+    private SavedGame parseSavedGame(BufferedReader reader)
             throws IOException {
 
         String firstLine;
@@ -117,6 +142,7 @@ public class LevelFile {
 
         Board board = new Board(rows, columns);
 
+        boolean humanTurn = true;
         String line;
 
         while ((line = reader.readLine()) != null) {
@@ -124,10 +150,23 @@ public class LevelFile {
                 continue;
             }
 
+            if (line.trim().startsWith("TURN ")) {
+                String value = line.trim().substring(5).trim();
+
+                if (!value.equals("true")
+                        && !value.equals("false")) {
+                    throw new IllegalArgumentException(
+                            "Hibas korinformacio.");
+                }
+
+                humanTurn = Boolean.parseBoolean(value);
+                continue;
+            }
+
             board.addVehicle(parseVehicle(line));
         }
 
-        return board;
+        return new SavedGame(board, humanTurn);
     }
 
     private Vehicle parseVehicle(String line) {
@@ -225,7 +264,24 @@ public class LevelFile {
 
         LOGGER.info("Jatektabla sikeresen mentve: {}", path);
     }
+    public void saveGame(Board board, boolean humanTurn,
+                         String fileName) throws IOException {
 
+        if (fileName == null || fileName.isBlank()) {
+            throw new IllegalArgumentException(
+                    "Hianyzik a mentendo fajl neve.");
+        }
+
+        Path path = Path.of(fileName);
+
+        saveLevel(board, path);
+
+        Files.writeString(
+                path,
+                "TURN " + humanTurn + System.lineSeparator(),
+                StandardCharsets.UTF_8,
+                java.nio.file.StandardOpenOption.APPEND);
+    }
     private String formatVehicle(Vehicle vehicle) {
 
         String base = vehicle.getId() + " "

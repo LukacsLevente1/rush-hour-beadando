@@ -39,8 +39,13 @@ határozzák meg.
 - Győzelem és játéklezárás kezelése
 - Pályák betöltése TXT, XML és JSON formátumból
 - Egyéni TXT-pályafájl betöltése
-- Aktuális játéktábla mentése TXT-fájlba
-- Mentett játéktábla visszatöltése
+- Legalább kétmezős járművek engedélyezése
+- 1x1-es járművek létrehozásának tiltása
+- Aktuális játékállapot mentése TXT-fájlba
+- Soron következő játékos mentése
+- Mentett játékállapot és játékosi kör visszatöltése
+- Számítógép automatikus lépése gépi kör visszatöltésekor
+- Korábbi mentési fájlok kompatibilitása
 - Koordináta- és irányalapú mozgatás
 - Kisbetűs járműazonosítók elfogadása
 - Eredmények tárolása SQLite-adatbázisban
@@ -122,13 +127,13 @@ iránymegadásokat is támogat:
 
 ## Játék mentése és visszatöltése
 
-Az aktuális játéktábla mentése:
+Az aktuális játékállapot mentése:
 
 ```text
 save game.txt
 ```
 
-A mentett tábla visszatöltése:
+A mentett játékállapot visszatöltése:
 
 ```text
 load game.txt
@@ -143,15 +148,40 @@ A mentés tartalmazza:
 - A járművek aktuális pozícióját
 - A járművek tulajdonosát
 - A járművek kijáratának irányát
+- A soron következő játékost
 
-A visszatöltés után a játék az aktuális játékos nevével,
-a játékos körétől folytatható.
+Példa egy mentett játékállapotra:
 
-Sikertelen visszatöltés esetén az aktuális játéktábla
-változatlan marad.
+```text
+6 6
+A 2 HORIZONTAL 2 0 HUMAN RIGHT
+C 3 VERTICAL 0 4 NEUTRAL NONE
+B 2 HORIZONTAL 4 2 COMPUTER LEFT
+TURN true
+```
+
+A TURN mező jelentése:
+
+- TURN true: az emberi játékos következik.
+- TURN false: a számítógép következik.
+
+A load parancs visszaállítja a játéktáblát
+és a soron következő játékost.
+
+Amennyiben a számítógép következik, a program
+automatikusan végrehajtja a gépi kört.
+
+A korábbi, TURN mező nélküli mentések továbbra
+is betölthetők. Ebben az esetben az emberi
+játékos következik.
+
+A visszatöltés az aktuálisan megadott játékosnévvel
+történik.
+
+Sikertelen visszatöltés esetén az aktuális
+játéktábla változatlan marad.
 
 A már befejezett játék táblája nem menthető el.
-
 ## TXT-pályafájl formátuma
 
 Példa egy 6x6 méretű pályára:
@@ -364,12 +394,12 @@ mvn clean install
 
 ### Automatikus tesztek – aktuális eredmények
 
-A 2026. november 25-i tesztfuttatás eredménye:
+A 2026. december 1-jei tesztfuttatás eredménye:
 
 | Szempont | Eredmény |
 |----------|----------|
-| Automatikus tesztek száma | 169 |
-| Sikeres tesztek | 169 |
+| Automatikus tesztek száma | 175 |
+| Sikeres tesztek | 175 |
 | Sikertelen tesztek | 0 |
 | Hibák | 0 |
 | Kihagyott tesztek | 0 |
@@ -379,10 +409,9 @@ A 2026. november 25-i tesztfuttatás eredménye:
 A Maven tesztfuttatás eredménye:
 
 ```text
-Tests run: 169, Failures: 0, Errors: 0, Skipped: 0
+Tests run: 175, Failures: 0, Errors: 0, Skipped: 0
 BUILD SUCCESS
 ```
-
 ### Tesztosztályok
 
 | Tesztosztály | Tesztelt terület |
@@ -400,24 +429,24 @@ BUILD SUCCESS
 
 ### JaCoCo kódlefedettség
 
-A második javítási kör után mért eredmények:
+A 2026. december 1-jei javítások után mért eredmények:
 
 | Csomag | Utasításlefedettség | Áglefedettség |
 |--------|---------------------|---------------|
 | Model | 92% | 78% |
 | Service | 98% | 82% |
 | Persistence | 84% | 66% |
-| UI | 76% | 66% |
+| UI | 76% | 65% |
 | Main | 0% | - |
-| **Összesített** | **86%** | **73%** |
+| **Összesített** | **85%** | **73%** |
 
 További lefedettségi adatok:
 
 - Sorlefedettség: megközelítőleg 84%
-- Elemzett osztályok száma: 15
-- Lefedett forráskódsorok: 738 / 879
-- Lefedett utasítások: 3112 / 3615
-- Lefedett ágak: 367 / 499
+- Elemzett osztályok száma: 16
+- Lefedett forráskódsorok: 774 / 921
+- Lefedett utasítások: 3249 / 3779
+- Lefedett ágak: 381 / 521
 
 A lefedettségi jelentés elkészítése:
 
@@ -428,7 +457,6 @@ mvn clean test jacoco:report
 A jelentés helye:
 
 `target/site/jacoco/index.html`
-
 ## Kódminőség
 
 A projekt automatikus Checkstyle-ellenőrzést tartalmaz.
@@ -529,32 +557,61 @@ A szabályokat a projekt gyökerében található
 | Ranglista frissítése | Sikeres |
 | Program hibamentes leállása | Sikeres |
 
+### Harmadik javítási kör – Járműméret és játékállapot
+
+- 1x1-es járművek létrehozásának tiltása
+- Járművek minimális hosszának kettőre módosítása
+- SavedGame record bevezetése
+- saveGame() és loadGame() metódusok bevezetése
+- Soron következő játékos mentése és visszatöltése
+- GameService konstruktorának kibővítése
+- Számítógép automatikus lépése gépi kör betöltésekor
+- Régi mentési fájlok kompatibilitásának megőrzése
+- VehicleTest bővítése 1 új teszttel
+- LevelFileTest bővítése 3 új teszttel
+- ConsoleUITest bővítése 2 új teszttel
+
+### Harmadik javítási kör ellenőrzése
+
+| Ellenőrzés | Eredmény |
+|------------|----------|
+| 1x1-es járművek elutasítása | Sikeres |
+| Emberi kör mentése és visszatöltése | Sikeres |
+| Gépi kör mentése és visszatöltése | Sikeres |
+| Automatikus gépi lépés visszatöltés után | Sikeres |
+| Régi mentések kompatibilitása | Sikeres |
+| 175 automatikus teszt | Sikeres |
+| Teljes Maven build | BUILD SUCCESS |
+| JaCoCo-jelentés elkészítése | Sikeres |
+
 ### Eredmények összehasonlítása
 
-| Szempont | Eredeti | Első javítás | Második javítás |
-|----------|---------|--------------|-----------------|
-| Automatikus tesztek | 63 | 152 | 169 |
-| Utasításlefedettség | 82% | 88% | 86% |
-| Áglefedettség | 70% | 78% | 73% |
-| Automatikus Checkstyle | Nem | Igen | Igen |
-| Játéktábla mentése | Nem | Igen | Igen |
-| Játéktábla visszatöltése | Nem | Igen | Igen |
-| Immutable Vehicle és Player | Hiányos | Igen | Igen |
-| Koordinátaalapú mozgatás | Nem | Igen | Igen |
-| Véletlenszerű gépi lépésválasztás | Nem | Nem | Igen |
-| Adatvezérelt kijutás | Nem | Nem | Igen |
-| Számítógép céljárműve | C | C | B |
+| Szempont | Eredeti | Első javítás | Második javítás | Harmadik javítás |
+|----------|---------|--------------|-----------------|------------------|
+| Automatikus tesztek | 63 | 152 | 169 | 175 |
+| Utasításlefedettség | 82% | 88% | 86% | 85% |
+| Áglefedettség | 70% | 78% | 73% | 73% |
+| Automatikus Checkstyle | Nem | Igen | Igen | Igen |
+| Játéktábla mentése | Nem | Igen | Igen | Igen |
+| Játéktábla visszatöltése | Nem | Igen | Igen | Igen |
+| Immutable Vehicle és Player | Hiányos | Igen | Igen | Igen |
+| Koordinátaalapú mozgatás | Nem | Igen | Igen | Igen |
+| Véletlenszerű gépi lépésválasztás | Nem | Nem | Igen | Igen |
+| Adatvezérelt kijutás | Nem | Nem | Igen | Igen |
+| Számítógép céljárműve | C | C | B | B |
+| 1x1-es járművek tiltása | Nem | Nem | Nem | Igen |
+| Soron következő játékos mentése | Nem | Nem | Nem | Igen |
+| Játékosi kör visszatöltése | Nem | Nem | Nem | Igen |
 
-A második javítási körben 17 új automatikus teszttel
-bővült a projekt az első javítási körhöz képest.
+A harmadik javítási körben 6 új automatikus
+teszttel bővült a projekt.
 
-Az eredeti beadandóhoz képest összesen 106 új
+Az eredeti beadandóhoz képest összesen 112 új
 automatikus teszt került a projektbe.
 
-Az új programlogika bevezetésével az összesített
-kódlefedettség változott, miközben a Service réteg
-utasításlefedettsége 95%-ról 98%-ra emelkedett.
-
+Az új funkciók bevezetése mellett a projekt
+utasításlefedettsége 85%, áglefedettsége 73%,
+sorlefedettsége pedig megközelítőleg 84%.
 ## Projekt felépítése
 
 ```text
@@ -620,17 +677,21 @@ naplózása és kódminőség-ellenőrzése továbbfejlesztésre
 került.
 
 A második javítási körben a véletlenszerű gépi
-lépésválasztás és az adatvezérelt kijutás is megvalósult.
+lépésválasztás és az adatvezérelt kijutás valósult meg.
 
-A játékos és a számítógép győzelmét gyakorlati
+A harmadik javítási körben az 1x1-es járművek
+tiltása, valamint a soron következő játékos
+mentése és visszatöltése is megvalósult.
+
+Az új funkciókat manuális és automatikus
 teszteléssel is ellenőriztem.
 
-A projekt aktuális állapotában 169 automatikus
+A projekt aktuális állapotában 175 automatikus
 teszt sikeresen lefutott, sikertelen vagy kihagyott
 teszt nélkül.
 
-A JaCoCo jelentés alapján az összesített
-utasításlefedettség 86%, az áglefedettség 73%,
+A JaCoCo-jelentés alapján az összesített
+utasításlefedettség 85%, az áglefedettség 73%,
 a sorlefedettség pedig megközelítőleg 84%.
 
 A teljes Maven build sikeresen lefutott.

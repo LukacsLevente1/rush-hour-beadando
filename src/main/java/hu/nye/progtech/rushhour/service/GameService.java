@@ -57,7 +57,12 @@ public class GameService {
         LOGGER.info("Jatekszolgaltatas inicializalva. Jatekos: {}",
                 human.getName());
     }
+    public GameService(Board board, Player human,
+                       Player computer, boolean humanTurn) {
 
+        this(board, human, computer, new Random());
+        this.humanTurn = humanTurn;
+    }
     public boolean isHumanTurn() {
         return humanTurn;
     }

@@ -76,6 +76,28 @@ public class ConsoleUI {
         printHelp();
 
         while (!board.isGameOver()) {
+
+            if (!game.isHumanTurn()) {
+                output.println("A gep kovetkezik...");
+
+                if (!game.computerMove()) {
+                    output.println("A gep nem tudott lepni.");
+                } else {
+                    GameService.Move move = game.getLastComputerMove();
+
+                    if (move != null && move.exit()) {
+                        output.println("A gep kijutott a palyarol: "
+                                + move.vehicleId());
+                    } else if (move != null) {
+                        output.println("A gep lepese: "
+                                + move.vehicleId()
+                                + " " + move.steps());
+                    }
+                }
+
+                continue;
+            }
+
             printBoard(board);
 
             output.print("Lepesed: ");
@@ -112,7 +134,8 @@ public class ConsoleUI {
                 }
 
                 try {
-                    levelFile.saveLevel(board, command[1]);
+                    levelFile.saveGame(
+                            board, game.isHumanTurn(), command[1]);
 
                     output.println("Jatek sikeresen mentve: "
                             + command[1]);
@@ -134,11 +157,14 @@ public class ConsoleUI {
                 }
 
                 try {
-                    Board loadedBoard = levelFile.loadFromPath(
+                    LevelFile.SavedGame savedGame = levelFile.loadGame(
                             Path.of(command[1]));
 
+                    Board loadedBoard = savedGame.board();
+
                     GameService loadedGame = new GameService(
-                            loadedBoard, human, computer);
+                            loadedBoard, human, computer,
+                            savedGame.humanTurn());
 
                     board = loadedBoard;
                     game = loadedGame;
