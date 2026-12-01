@@ -93,7 +93,12 @@ class VehicleTest {
                 () -> new Vehicle(
                         "A", 0, Orientation.HORIZONTAL, 2, 0));
     }
-
+    @Test
+    void shouldRejectSingleCellVehicle() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Vehicle(
+                        "A", 1, Orientation.HORIZONTAL, 2, 0));
+    }
     @Test
     void shouldRejectEmptyId() {
         assertThrows(IllegalArgumentException.class,

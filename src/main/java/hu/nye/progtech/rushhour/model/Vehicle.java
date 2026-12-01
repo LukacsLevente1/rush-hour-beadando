@@ -51,7 +51,7 @@ public final class Vehicle {
                     "A jarmu azonositoja nem lehet ures.");
         }
 
-        if (length < 1 || orientation == null
+        if (length < 2 || orientation == null
                 || row < 0 || column < 0
                 || owner == null || exitEdge == null) {
 

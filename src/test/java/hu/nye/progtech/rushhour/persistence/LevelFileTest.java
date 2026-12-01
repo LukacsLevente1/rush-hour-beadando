@@ -17,6 +17,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 
 class LevelFileTest {
 
@@ -195,5 +196,52 @@ class LevelFileTest {
         Vehicle restored = levelFile.loadFromPath(file).getVehicleById("X");
         assertEquals(VehicleOwner.HUMAN, restored.getOwner());
         assertEquals(ExitEdge.LEFT, restored.getExitEdge());
+    }
+    @Test
+    void shouldSaveAndRestoreHumanTurn() throws IOException {
+        LevelFile levelFile = new LevelFile();
+        Board board = levelFile.createDefaultBoard();
+        Path file = tempDir.resolve("human-turn.txt");
+
+        levelFile.saveGame(board, true, file.toString());
+
+        LevelFile.SavedGame restored =
+                levelFile.loadGame(file);
+
+        assertTrue(restored.humanTurn());
+        assertEquals(board.getVehicles(),
+                restored.board().getVehicles());
+    }
+
+    @Test
+    void shouldSaveAndRestoreComputerTurn() throws IOException {
+        LevelFile levelFile = new LevelFile();
+        Board board = levelFile.createDefaultBoard();
+        Path file = tempDir.resolve("computer-turn.txt");
+
+        levelFile.saveGame(board, false, file.toString());
+
+        LevelFile.SavedGame restored =
+                levelFile.loadGame(file);
+
+        assertFalse(restored.humanTurn());
+        assertEquals(board.getVehicles(),
+                restored.board().getVehicles());
+    }
+
+    @Test
+    void shouldDefaultToHumanTurnForOldSave() throws IOException {
+        LevelFile levelFile = new LevelFile();
+        Board board = levelFile.createDefaultBoard();
+        Path file = tempDir.resolve("old-save.txt");
+
+        levelFile.saveLevel(board, file);
+
+        LevelFile.SavedGame restored =
+                levelFile.loadGame(file);
+
+        assertTrue(restored.humanTurn());
+        assertEquals(board.getVehicles(),
+                restored.board().getVehicles());
     }
 }
